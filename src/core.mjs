@@ -1,4 +1,5 @@
 const DAY_MS = 86_400_000;
+export const MAX_SHELF_ITEMS = 500;
 
 export const BUCKETS = Object.freeze([
   Object.freeze({ id: "first", label: "Use first", hint: "Today–2 days", color: "lime" }),
@@ -84,7 +85,7 @@ export function normalizeItems(rawItems, createId = (() => {
   if (!Array.isArray(rawItems)) return [];
   const ids = new Set();
   const normalized = [];
-  for (const raw of rawItems.slice(0, 50)) {
+  for (const raw of rawItems.slice(0, MAX_SHELF_ITEMS)) {
     const item = normalizeItem(raw, createId);
     if (!item) continue;
     let id = item.id;
@@ -165,6 +166,9 @@ export function parseBackup(json, createId) {
   const data = typeof json === "string" ? JSON.parse(json) : json;
   if (!data || typeof data !== "object" || !Array.isArray(data.items)) {
     throw new TypeError("This file is not a FridgeFlow pantry backup.");
+  }
+  if (data.items.length > MAX_SHELF_ITEMS) {
+    throw new RangeError("This shelf has more than " + MAX_SHELF_ITEMS + " foods. No items were imported.");
   }
   const items = normalizeItems(data.items, createId);
   if (data.items.length > 0 && items.length === 0) throw new TypeError("No usable pantry entries were found in this backup.");

@@ -16,7 +16,7 @@ No install, account, API key, build step, or third-party runtime dependency is r
 python -m http.server 4173
 ```
 
-Open `http://localhost:4173`. A local HTTP server is needed for the service worker; the rest of the app can also be opened as a static page without offline caching.
+Open `http://localhost:4173` in the same browser and port each time. Use localhost or HTTPS rather than opening the HTML file directly. Load the app online once before going offline.
 
 ## Play
 
@@ -26,6 +26,12 @@ Open `http://localhost:4173`. A local HTTP server is needed for the service work
 4. Export a JSON backup whenever you want. Data stays in this browser unless you explicitly export it.
 
 The date buckets are reminders, not safety verdicts. Follow product labels and trusted local food-safety guidance; when in doubt, do not rely on this app to decide whether something is safe to eat.
+
+## Backups and offline updates
+
+If you see **Changes not saved**, select **Save backup** before closing or reloading the tab. The JSON file includes your in-memory edits. Once storage works again, use **Restore backup** to load it; restoring replaces the current list. Exporting alone does not save to browser storage.
+
+To update, open the app online, let the new version install, then reopen it. The offline cache holds the app files, not your food list. Keep the same browser profile and site address; clearing site data also removes the local pantry.
 
 ## Privacy and design
 
@@ -45,6 +51,7 @@ Tests use Node's built-in test runner and do not require installing packages.
 
 ## Limitations
 
+- A shelf can hold up to 500 foods. A larger backup is rejected without replacing the current shelf.
 - Meal ideas are lightweight inspiration, not validated recipes; use a trusted recipe for exact quantities, preparation, and cooking guidance.
 - Ingredient matching is intentionally simple and may miss synonyms or branded products.
 - Dates and reminders are entered by the user; FridgeFlow does not scan labels or inspect food.

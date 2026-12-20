@@ -33,7 +33,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .private-pill[data-state="error"] { color: #843f34; }
 .private-pill[data-state="error"] > span:first-child { background: #d96855; box-shadow: 0 0 0 3px rgba(217,104,85,.15); }
 .global-feedback { margin: 0 24px 14px; padding: 10px 14px; border: 1px solid #efb7ad; border-radius: 12px; background: #fff0ec; color: #803d33; font-size: 13px; line-height: 1.45; }
-.global-feedback[hidden] { display: none; }
+.global-feedback[hidden], #shelf-backup[hidden] { display: none; }
 .quiet-button, .outline-button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; border: 1px solid #d8ded4; border-radius: 999px; background: transparent; text-decoration: none; font-size: 12px; font-weight: 700; transition: transform .16s ease, background .16s ease, border-color .16s ease; }
 .quiet-button:hover, .outline-button:hover { transform: translateY(-2px); background: white; border-color: #a8b6a8; }
 .import-label { cursor: pointer; }
@@ -71,6 +71,8 @@ h1 { margin-bottom: 12px; font-size: clamp(46px, 6vw, 70px); line-height: .98; l
 .game-name strong, .game-name small { display: block; }
 .game-name strong { font-size: 13px; }
 .game-name small { margin-top: 4px; color: var(--muted); font-size: 11px; }
+#shelf-caption[data-state="error"] { color: #843f34; font-size: 12px; line-height: 1.4; font-weight: 650; }
+#shelf-backup { flex: none; padding-inline: 12px; background: #fff0ec; color: #803d33; border-color: #efb7ad; }
 .game-stats { display: flex; align-items: center; gap: 12px; color: #536557; font-size: 11px; font-weight: 700; }
 .stat-divider { width: 1px; height: 17px; background: #dce3d9; }
 .view-switcher { display: flex; gap: 4px; padding: 12px 24px 0; border-bottom: 1px solid var(--line); }
@@ -184,7 +186,7 @@ h1 { margin-bottom: 12px; font-size: clamp(46px, 6vw, 70px); line-height: .98; l
   .hero-tile { min-height: 49px; }
   .hero-lane { margin-top: 10px; }
   .game-shell { margin-top: 14px; border-radius: 17px; }
-  .game-toolbar { min-height: 64px; padding: 11px 13px; }
+  .game-toolbar { min-height: 64px; gap: 10px; padding: 11px 13px; }
   .game-mark { width: 33px; height: 33px; }
   .game-name strong { font-size: 11px; }
   .game-name small { max-width: 190px; font-size: 9px; }

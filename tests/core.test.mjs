@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   bucketForDays, bucketForItem, daysUntil, evaluatePlacement, formatRelativeDate,
-  normalizeItems, parseBackup, sortByUrgency, suggestMeals, writeJsonSafely,
+  formatBackup, MAX_SHELF_ITEMS, normalizeItems, parseBackup, sortByUrgency, suggestMeals, writeJsonSafely,
 } from "../src/core.mjs";
 import { makeDemoItems, MEALS } from "../src/data.mjs";
 
@@ -85,4 +85,19 @@ test("local JSON storage reports quota and access failures without throwing", ()
   assert.equal(storage.get("shelf"), JSON.stringify(shelf));
   assert.equal(writeJsonSafely({ setItem() { throw new Error("quota exceeded"); } }, "shelf", shelf), false);
   assert.equal(writeJsonSafely(null, "shelf", shelf), false);
+});
+
+test("local shelves and exported backups preserve foods beyond the old 50-item cutoff", () => {
+  const items = Array.from({ length: 51 }, (_, i) => ({
+    id: "food-" + i, name: "Food " + i, category: "pantry", dueDate: "",
+  }));
+  assert.deepEqual(parseBackup({ items, isDemo: false }), items);
+  assert.deepEqual(parseBackup(formatBackup(items)), items);
+});
+
+test("allow a full shelf but reject oversized restores instead of silently truncating", () => {
+  const items = Array.from({ length: MAX_SHELF_ITEMS }, (_, i) => ({ name: "Food " + i }));
+  assert.equal(parseBackup({ items }).length, MAX_SHELF_ITEMS);
+  items.push({ name: "One more" });
+  assert.throws(() => parseBackup({ items }), /No items were imported/);
 });

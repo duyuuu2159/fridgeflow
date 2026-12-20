@@ -1,5 +1,5 @@
 import {
-  BUCKETS, CATEGORIES, bucketForItem, evaluatePlacement, formatRelativeDate,
+  BUCKETS, CATEGORIES, MAX_SHELF_ITEMS, bucketForItem, evaluatePlacement, formatRelativeDate,
   normalizeItems, parseBackup, sortByUrgency, suggestMeals, writeJsonSafely,
 } from "./core.mjs";
 import { MEALS, makeDemoItems } from "./data.mjs";
@@ -16,20 +16,21 @@ const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ "&"
 const iconFor = (item) => CATEGORIES[item.category]?.emoji ?? CATEGORIES.other.emoji;
 
 function readShelf() {
+  const sample = (storageState) => ({ items: normalizeItems(makeDemoItems(), createId), isDemo: true, storageState });
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { items: normalizeItems(makeDemoItems(), createId), isDemo: true };
+    if (raw === null) return sample("sample");
     const saved = JSON.parse(raw);
-    return { items: normalizeItems(saved.items, createId), isDemo: Boolean(saved.isDemo) };
+    return { items: parseBackup(saved, createId), isDemo: Boolean(saved.isDemo), storageState: "saved" };
   } catch {
-    return { items: normalizeItems(makeDemoItems(), createId), isDemo: true };
+    // Never let edits to fallback samples overwrite an unreadable pantry.
+    return { ...sample("unavailable"), writeBlocked: true };
   }
 }
 
 const initial = readShelf();
 const state = {
-  items: initial.items,
-  isDemo: initial.isDemo,
+  ...initial,
   selectedId: null,
   order: [],
   placements: new Map(),
@@ -41,25 +42,40 @@ const state = {
   editingId: null,
 };
 
-function setStorageStatus(saved) {
+// Storage status must survive sorting, view changes and backup downloads.
+function renderStorageStatus() {
+  const { storageState, isDemo } = state;
+  const failed = storageState === "error";
+  const unavailable = storageState === "unavailable";
   const status = $("#storage-status");
-  const label = $("#storage-status-label");
-  if (!status || !label) return;
-  status.dataset.state = saved ? "saved" : "error";
-  label.textContent = saved ? "Saved on this device" : "Backup recommended";
+  const caption = $("#shelf-caption");
+  status.dataset.state = caption.dataset.state = failed || unavailable ? "error" : storageState;
+  $("#storage-status-label").textContent = {
+    sample: "Sample shelf",
+    saved: "Saved on this device",
+    unavailable: "Shelf unavailable",
+    error: "Backup recommended",
+  }[storageState];
+  const text = failed ? "Changes not saved on this device."
+    : unavailable ? "Could not read your shelf. Showing sample foods."
+    : isDemo ? "Sample shelf · replace it with yours anytime."
+    : "Your shelf is saved locally on this device.";
+  if (caption.textContent !== text) caption.textContent = text;
+  $("#shelf-backup").hidden = !failed;
 }
 
 function saveShelf() {
   try {
-    const saved = writeJsonSafely(localStorage, STORAGE_KEY, { items: state.items, isDemo: state.isDemo });
-    setStorageStatus(saved);
-    if (saved) return true;
+    if (!state.writeBlocked && writeJsonSafely(localStorage, STORAGE_KEY, { items: state.items, isDemo: state.isDemo })) {
+      state.storageState = "saved";
+      return true;
+    }
   } catch {
     // Accessing localStorage itself can throw in a restricted browser context.
   }
-  state.message = "Browser storage is unavailable; use Save backup to keep a copy.";
+  state.storageState = "error";
+  state.message = "Use Save backup before closing this tab to keep your changes.";
   state.messageState = "error";
-  setStorageStatus(false);
   return false;
 }
 
@@ -123,7 +139,7 @@ function renderBoard() {
   $("#queue-badge").textContent = `${queue.length} card${queue.length === 1 ? "" : "s"}`;
   $("#round-count").textContent = `${state.placements.size} / ${state.items.length} sorted`;
   $("#pantry-count").textContent = `${state.items.length} food${state.items.length === 1 ? "" : "s"}`;
-  $("#shelf-caption").textContent = state.isDemo ? "Sample shelf · replace it with yours anytime." : "Your shelf is saved locally on this device.";
+  renderStorageStatus();
   for (const bucket of BUCKETS) {
     const placed = state.items.filter((item) => state.placements.get(item.id) === bucket.id);
     $(`#count-${bucket.id}`).textContent = String(placed.length);
@@ -350,6 +366,10 @@ $("#food-form").addEventListener("submit", (event) => {
   const form = event.currentTarget;
   const name = form.elements.name.value.trim();
   if (!name) { form.elements.name.focus(); return; }
+  if (!state.editingId && state.items.length >= MAX_SHELF_ITEMS) {
+    setMessage("This shelf holds " + MAX_SHELF_ITEMS + " foods. Mark a food used before adding another.", "error");
+    return;
+  }
   const entry = { id: state.editingId ?? createId(), name, category: form.elements.category.value, dueDate: form.elements.noDate.checked ? "" : form.elements.dueDate.value };
   const item = normalizeItems([entry], createId)[0];
   if (!item) { setMessage("Add a name for this food.", "error"); return; }
@@ -365,6 +385,8 @@ $("#backup-file").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     const items = parseBackup(await file.text(), createId);
+    if (state.writeBlocked && !window.confirm("Your saved shelf could not be read. Replace it with this backup?")) return;
+    state.writeBlocked = false;
     state.items = items; state.isDemo = false; resetRound(true);
     const saved = saveShelf(); render();
     if (saved) setMessage(`Restored ${items.length} pantry item${items.length === 1 ? "" : "s"} from the selected backup.`, "success");
