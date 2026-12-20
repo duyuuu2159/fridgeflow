@@ -1,6 +1,6 @@
 {
   "name": "fridgeflow",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "private": false,
   "type": "module",
   "description": "An offline-first pantry sorting game that turns food dates into a useful first-to-use list and quick meal ideas.",

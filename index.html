@@ -21,7 +21,7 @@
       <span>fridgeflow</span>
     </a>
     <div class="top-actions">
-      <span class="private-pill"><span aria-hidden="true"></span> Saved on this device</span>
+      <span class="private-pill" id="storage-status" data-state="sample"><span aria-hidden="true"></span><span id="storage-status-label">Sample shelf</span></span>
       <button class="quiet-button" type="button" data-action="export">Save backup</button>
       <label class="quiet-button import-label" for="backup-file">Restore backup</label>
       <input id="backup-file" class="visually-hidden" type="file" accept="application/json,.json">
@@ -47,9 +47,11 @@
 
     <section id="game" class="game-shell" aria-label="FridgeFlow game">
       <div class="game-toolbar">
-        <div class="game-name"><span class="game-mark" aria-hidden="true">FF</span><div><strong>Little shelf, big relief.</strong><small id="shelf-caption">A sample shelf is ready to sort.</small></div></div>
+        <div class="game-name"><span class="game-mark" aria-hidden="true">FF</span><div><strong>Little shelf, big relief.</strong><small id="shelf-caption" aria-live="polite">A sample shelf is ready to sort.</small></div></div>
+        <button class="outline-button" type="button" id="shelf-backup" data-action="export" hidden>Save backup</button>
         <div class="game-stats"><span id="pantry-count">0 foods</span><span class="stat-divider" aria-hidden="true"></span><span id="round-count">0 / 0 sorted</span></div>
       </div>
+      <p id="global-feedback" class="global-feedback" role="status" aria-live="polite" hidden></p>
       <nav class="view-switcher" aria-label="Game sections">
         <button type="button" data-view="play" aria-pressed="true">Sort shelf <span aria-hidden="true">↗</span></button>
         <button type="button" data-view="pantry" aria-pressed="false">My pantry</button>
