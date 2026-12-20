@@ -1,0 +1,11 @@
+{
+  "name": "FridgeFlow — Pantry Sort",
+  "short_name": "FridgeFlow",
+  "description": "A tiny pantry sorting game with practical use-first reminders.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3f2eb",
+  "theme_color": "#18382c",
+  "icons": [{ "src": "assets/mark.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
