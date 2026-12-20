@@ -29,7 +29,11 @@ button:focus-visible, input:focus-visible, select:focus-visible, a:focus-visible
 .brand img { display: block; }
 .top-actions { display: flex; align-items: center; gap: 10px; }
 .private-pill { display: inline-flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 650; margin-right: 8px; }
-.private-pill span, .foot-dot { width: 8px; height: 8px; border-radius: 50%; background: #6cbf82; box-shadow: 0 0 0 3px rgba(108,191,130,.14); }
+.private-pill > span:first-child, .foot-dot { width: 8px; height: 8px; border-radius: 50%; background: #6cbf82; box-shadow: 0 0 0 3px rgba(108,191,130,.14); }
+.private-pill[data-state="error"] { color: #843f34; }
+.private-pill[data-state="error"] > span:first-child { background: #d96855; box-shadow: 0 0 0 3px rgba(217,104,85,.15); }
+.global-feedback { margin: 0 24px 14px; padding: 10px 14px; border: 1px solid #efb7ad; border-radius: 12px; background: #fff0ec; color: #803d33; font-size: 13px; line-height: 1.45; }
+.global-feedback[hidden] { display: none; }
 .quiet-button, .outline-button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; padding: 0 15px; border: 1px solid #d8ded4; border-radius: 999px; background: transparent; text-decoration: none; font-size: 12px; font-weight: 700; transition: transform .16s ease, background .16s ease, border-color .16s ease; }
 .quiet-button:hover, .outline-button:hover { transform: translateY(-2px); background: white; border-color: #a8b6a8; }
 .import-label { cursor: pointer; }

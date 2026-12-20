@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   bucketForDays, bucketForItem, daysUntil, evaluatePlacement, formatRelativeDate,
-  normalizeItems, parseBackup, sortByUrgency, suggestMeals,
+  normalizeItems, parseBackup, sortByUrgency, suggestMeals, writeJsonSafely,
 } from "../src/core.mjs";
 import { makeDemoItems, MEALS } from "../src/data.mjs";
 
@@ -76,4 +76,13 @@ test("backup parser refuses wrong shapes and safely normalizes imported names", 
   const items = parseBackup({ app: "anything", items: [{ name: "<img src=x onerror=1>", category: "other", dueDate: "" }] }, () => "backup-1");
   assert.equal(items[0].name, "<img src=x onerror=1>");
   assert.equal(items[0].id, "backup-1");
+});
+
+test("local JSON storage reports quota and access failures without throwing", () => {
+  const storage = new Map();
+  const shelf = { items: [{ name: "Oats" }], isDemo: false };
+  assert.equal(writeJsonSafely({ setItem: (key, value) => storage.set(key, value) }, "shelf", shelf), true);
+  assert.equal(storage.get("shelf"), JSON.stringify(shelf));
+  assert.equal(writeJsonSafely({ setItem() { throw new Error("quota exceeded"); } }, "shelf", shelf), false);
+  assert.equal(writeJsonSafely(null, "shelf", shelf), false);
 });

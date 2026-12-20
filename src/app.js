@@ -1,6 +1,6 @@
 import {
   BUCKETS, CATEGORIES, bucketForItem, evaluatePlacement, formatRelativeDate,
-  normalizeItems, parseBackup, sortByUrgency, suggestMeals,
+  normalizeItems, parseBackup, sortByUrgency, suggestMeals, writeJsonSafely,
 } from "./core.mjs";
 import { MEALS, makeDemoItems } from "./data.mjs";
 
@@ -41,13 +41,26 @@ const state = {
   editingId: null,
 };
 
+function setStorageStatus(saved) {
+  const status = $("#storage-status");
+  const label = $("#storage-status-label");
+  if (!status || !label) return;
+  status.dataset.state = saved ? "saved" : "error";
+  label.textContent = saved ? "Saved on this device" : "Backup recommended";
+}
+
 function saveShelf() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ items: state.items, isDemo: state.isDemo }));
+    const saved = writeJsonSafely(localStorage, STORAGE_KEY, { items: state.items, isDemo: state.isDemo });
+    setStorageStatus(saved);
+    if (saved) return true;
   } catch {
-    state.message = "Browser storage is unavailable; use Save backup to keep a copy.";
-    state.messageState = "error";
+    // Accessing localStorage itself can throw in a restricted browser context.
   }
+  state.message = "Browser storage is unavailable; use Save backup to keep a copy.";
+  state.messageState = "error";
+  setStorageStatus(false);
+  return false;
 }
 
 function shuffle(items) {
@@ -75,6 +88,15 @@ function setMessage(message, type = "") {
   const feedback = $("#game-feedback");
   feedback.textContent = message;
   feedback.dataset.state = type;
+  syncGlobalFeedback();
+}
+
+function syncGlobalFeedback() {
+  const notice = $("#global-feedback");
+  if (!notice) return;
+  const visible = state.messageState === "error" && state.activeView !== "play";
+  notice.hidden = !visible;
+  notice.textContent = visible ? state.message : "";
 }
 
 function renderCard(item) {
@@ -164,6 +186,7 @@ function render() {
     $(`#panel-${view}`).hidden = state.activeView !== view;
     $(`[data-view="${view}"]`).setAttribute("aria-pressed", String(state.activeView === view));
   }
+  syncGlobalFeedback();
 }
 
 function switchView(view) {
@@ -267,7 +290,9 @@ document.addEventListener("click", (event) => {
   if (action === "reset") { resetRound(false); render(); }
   if (action === "sample") {
     if (!state.isDemo && state.items.length && !window.confirm("Replace your current pantry list with the sample shelf? Export a backup first if you want to keep it.")) return;
-    state.items = normalizeItems(makeDemoItems(), createId); state.isDemo = true; resetRound(true); saveShelf(); render(); setMessage("Sample shelf loaded. Sort it or swap in your own foods.");
+    state.items = normalizeItems(makeDemoItems(), createId); state.isDemo = true; resetRound(true);
+    const saved = saveShelf(); render();
+    if (saved) setMessage("Sample shelf loaded. Sort it or swap in your own foods.");
   }
   if (action === "export") downloadBackup();
   if (action === "copy-priorities") copyText(priorityText(), "Use-first list copied.");
@@ -275,8 +300,9 @@ document.addEventListener("click", (event) => {
   const useId = event.target.closest("[data-use-id]")?.dataset.useId;
   if (useId) {
     const item = state.items.find((entry) => entry.id === useId);
-    state.items = state.items.filter((entry) => entry.id !== useId); state.isDemo = false; resetRound(); saveShelf(); render();
-    setMessage(`${item?.name ?? "Food"} marked as used and removed from your shelf.`, "success");
+    state.items = state.items.filter((entry) => entry.id !== useId); state.isDemo = false; resetRound();
+    const saved = saveShelf(); render();
+    if (saved) setMessage(`${item?.name ?? "Food"} marked as used and removed from your shelf.`, "success");
   }
   const editId = event.target.closest("[data-edit-id]")?.dataset.editId;
   if (editId) editItem(editId);
@@ -329,8 +355,9 @@ $("#food-form").addEventListener("submit", (event) => {
   if (!item) { setMessage("Add a name for this food.", "error"); return; }
   if (state.editingId) state.items = state.items.map((existing) => existing.id === state.editingId ? item : existing);
   else state.items = [...state.items, item];
-  state.isDemo = false; resetForm(); resetRound(true); saveShelf(); render();
-  setMessage(`${item.name} saved to your local pantry.`, "success");
+  state.isDemo = false; resetForm(); resetRound(true);
+  const saved = saveShelf(); render();
+  if (saved) setMessage(`${item.name} saved to your local pantry.`, "success");
 });
 
 $("#backup-file").addEventListener("change", async (event) => {
@@ -338,8 +365,9 @@ $("#backup-file").addEventListener("change", async (event) => {
   if (!file) return;
   try {
     const items = parseBackup(await file.text(), createId);
-    state.items = items; state.isDemo = false; resetRound(true); saveShelf(); render();
-    setMessage(`Restored ${items.length} pantry item${items.length === 1 ? "" : "s"} from the selected backup.`, "success");
+    state.items = items; state.isDemo = false; resetRound(true);
+    const saved = saveShelf(); render();
+    if (saved) setMessage(`Restored ${items.length} pantry item${items.length === 1 ? "" : "s"} from the selected backup.`, "success");
   } catch (error) {
     setMessage(error instanceof Error ? error.message : "Could not read that backup.", "error");
   } finally { event.target.value = ""; }

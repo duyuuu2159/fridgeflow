@@ -152,6 +152,15 @@ export function formatBackup(items) {
   return JSON.stringify({ app: "FridgeFlow", version: 1, exportedAt: new Date().toISOString(), items }, null, 2);
 }
 
+export function writeJsonSafely(storage, key, value) {
+  try {
+    storage.setItem(key, JSON.stringify(value));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function parseBackup(json, createId) {
   const data = typeof json === "string" ? JSON.parse(json) : json;
   if (!data || typeof data !== "object" || !Array.isArray(data.items)) {
