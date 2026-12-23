@@ -24,10 +24,12 @@ function dayNumber(value) {
   const match = ISO_DATE.exec(value);
   if (!match) return null;
   const [, year, month, day] = match.map(Number);
-  const stamp = Date.UTC(year, month - 1, day);
-  const date = new Date(stamp);
+  if (year < 1) return null;
+  const date = new Date(0);
+  date.setUTCHours(0, 0, 0, 0);
+  date.setUTCFullYear(year, month - 1, day);
   if (date.getUTCFullYear() !== year || date.getUTCMonth() !== month - 1 || date.getUTCDate() !== day) return null;
-  return Math.floor(stamp / DAY_MS);
+  return Math.floor(date.getTime() / DAY_MS);
 }
 
 export function isIsoDate(value) {
@@ -139,9 +141,16 @@ export function suggestMeals(items, recipes, today) {
 
 export function formatRelativeDate(dueDate, today, locale = "en-US") {
   const days = daysUntil(dueDate, today);
-  if (days === null) return "No date entered";
+  const zh = /^zh(?:-|$)/i.test(locale);
+  if (days === null) return zh ? "未填写日期" : "No date entered";
   const dateLabel = new Intl.DateTimeFormat(locale, { month: "short", day: "numeric", timeZone: "UTC" })
     .format(new Date(dayNumber(dueDate) * DAY_MS));
+  if (zh) {
+    if (days < 0) return `已过 ${Math.abs(days)} 天 · ${dateLabel}`;
+    if (days === 0) return `今天 · ${dateLabel}`;
+    if (days === 1) return `明天 · ${dateLabel}`;
+    return `还有 ${days} 天 · ${dateLabel}`;
+  }
   if (days < 0) return `Date set ${Math.abs(days)} day${Math.abs(days) === 1 ? "" : "s"} ago · ${dateLabel}`;
   if (days === 0) return `Today · ${dateLabel}`;
   if (days === 1) return `Tomorrow · ${dateLabel}`;

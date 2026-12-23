@@ -6,6 +6,7 @@
   "description": "An offline-first pantry sorting game that turns food dates into a useful first-to-use list and quick meal ideas.",
   "scripts": {
     "test": "node --test",
+    "build": "node tools/inline.cjs",
     "serve": "python -m http.server 4173"
   },
   "license": "MIT"

@@ -10,6 +10,8 @@ Sort-puzzle mechanics are quick to understand and work well in short sessions. F
 
 ## Run it
 
+Run `node tools/inline.cjs` to build a standalone `dist/fridgeflow.html`, or pass a new HTML path. The builder refuses to overwrite existing files. Append `?lang=zh-CN` or `?lang=en` to select a temporary language. Export your pantry as JSON before moving the page: data is not bundled. Blocked clipboard access opens a selected, read-only text view for both priority lists and meal ideas.
+
 No install, account, API key, build step, or third-party runtime dependency is required.
 
 ```sh
@@ -17,6 +19,8 @@ python -m http.server 4173
 ```
 
 Open `http://localhost:4173`. A local HTTP server is needed for the service worker; the rest of the app can also be opened as a static page without offline caching.
+
+The interface follows the browser language (Simplified Chinese or English); use the top-right button to switch at any time. This local preference is not included in pantry backups.
 
 ## Play
 
@@ -30,6 +34,7 @@ The date buckets are reminders, not safety verdicts. Follow product labels and t
 ## Privacy and design
 
 - Local-first: pantry data is stored in `localStorage` on this device.
+- The language preference stays on this device and does not change pantry names or backup format.
 - Offline after the first successful load, using a small same-origin service worker cache.
 - No analytics, login, network requests to third parties, tracking pixels, or remote fonts.
 - Import/export is user-initiated JSON; the app never uploads it.
