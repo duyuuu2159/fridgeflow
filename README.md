@@ -1,5 +1,7 @@
 # FridgeFlow
 
+[简体中文](README.zh-CN.md) · [English](README.md)
+
 **A tiny pantry-sort puzzle that turns food dates into a practical “use first” list.**
 
 FridgeFlow is a static, offline-first web app for making the next meal easier. Add a few foods and their package dates, sort the shuffled cards into simple time windows, then get a prioritized list and quick meal ideas based on ingredients already at home.
